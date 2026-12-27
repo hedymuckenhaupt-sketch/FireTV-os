@@ -73,6 +73,7 @@ class HomeWatcher : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        BannerExport.run(applicationContext)
         Log.i(TAG, "chillzimmer: Dienst verbunden")
     }
 
