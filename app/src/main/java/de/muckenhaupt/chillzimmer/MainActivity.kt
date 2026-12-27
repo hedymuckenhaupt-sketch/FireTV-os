@@ -16,6 +16,7 @@ class MainActivity : Activity() {
 
     lateinit var web: WebView
     private lateinit var bridge: Bridge
+    @Volatile var visible = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,10 +36,20 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        visible = true
+        web.onResume()
+        web.evaluateJavascript("window.__refresh && window.__refresh()", null)
         // Zurück im Launcher: Home-Taste wieder auf uns umleiten
         HomeWatcher.allowAmazonHome = false
         HomeWatcher.onLauncherVisible()
         bridge.rescanIfReady()
+    }
+
+    override fun onPause() {
+        // Animationen anhalten, damit Netflix & Co. die volle Leistung haben
+        visible = false
+        web.onPause()
+        super.onPause()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

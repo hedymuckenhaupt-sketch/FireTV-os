@@ -50,3 +50,10 @@ Aussehen und Bedienung stecken komplett in `app/src/main/assets/index.html`.
 Datei in GitHub bearbeiten → Build läuft neu → in Downloader denselben Link erneut installieren.
 Dank festem Signaturschlüssel wird drüberinstalliert, die Favoriten bleiben erhalten.
 Vorschau am PC: `index.html` einfach im Browser öffnen (mit Testdaten, Taste M = Menütaste).
+
+
+## Version 5: Hintergründe
+
+Drei Motive (Berg, Blatt, Berlin) in je fünf Lichtstimmungen unter `app/src/main/assets/bg/`.
+Die Stimmung folgt dem Sonnenstand in Hamm, umstellbar unter „Einstellungen“ in der App.
+Vorschau am PC: `index.html` im Browser öffnen.

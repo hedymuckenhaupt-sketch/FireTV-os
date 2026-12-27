@@ -6,12 +6,18 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Base64
+import android.util.Log
+import android.view.PixelCopy
 import android.webkit.JavascriptInterface
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 /** Schnittstelle zwischen Oberfläche (JavaScript) und Fire OS. */
 class Bridge(private val act: MainActivity) {
@@ -51,22 +57,28 @@ class Bridge(private val act: MainActivity) {
                 if (pkg == act.packageName || !seen.add(pkg)) continue
                 val updated = try { pm.getPackageInfo(pkg, 0).lastUpdateTime } catch (e: Exception) { 0L }
                 val img = imgCache.getOrPut("$pkg@$updated") {
-                    try { encode(ri.loadIcon(pm)) } catch (e: Exception) { "" }
+                    try { encode(ri.loadIcon(pm), 128, 128) } catch (e: Exception) { "" }
+                }
+                // Offizielles Querformat-Bild der App (mit Logo), falls vorhanden
+                val ban = imgCache.getOrPut("b:$pkg@$updated") {
+                    try {
+                        val d = ai.loadBanner(pm) ?: pm.getApplicationBanner(ai.applicationInfo)
+                        if (d == null) "" else encode(d, 320, 180)
+                    } catch (e: Exception) { "" }
                 }
                 arr.put(
                     JSONObject()
                         .put("pkg", pkg)
                         .put("name", ri.loadLabel(pm).toString())
                         .put("img", img)
+                        .put("ban", ban)
                 )
             }
         }
         return arr.toString()
     }
 
-    private fun encode(d: Drawable): String {
-        val w = 128
-        val h = 128
+    private fun encode(d: Drawable, w: Int, h: Int): String {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         d.setBounds(0, 0, w, h)
         d.draw(Canvas(bmp))
@@ -105,6 +117,32 @@ class Bridge(private val act: MainActivity) {
                     it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     try { act.startActivity(it) } catch (_: Exception) {}
                 }
+            }
+        }
+    }
+
+    /** Bild der Startseite merken: dient beim Drücken der Home-Taste als nahtlose Abdeckung. */
+    @JavascriptInterface
+    fun snapshot() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        act.runOnUiThread {
+            if (!act.visible) return@runOnUiThread
+            try {
+                val bmp = Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888)
+                PixelCopy.request(act.window, bmp, { result ->
+                    if (result == PixelCopy.SUCCESS && act.visible) Thread {
+                        try {
+                            val tmp = File(act.filesDir, "cover.tmp")
+                            tmp.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+                            tmp.renameTo(File(act.filesDir, HomeWatcher.COVER))
+                        } catch (e: Exception) {
+                            Log.w(HomeWatcher.TAG, "chillzimmer: Abdeckung nicht gespeichert", e)
+                        }
+                        bmp.recycle()
+                    }.start()
+                }, Handler(Looper.getMainLooper()))
+            } catch (e: Exception) {
+                Log.w(HomeWatcher.TAG, "chillzimmer: Aufnahme fehlgeschlagen", e)
             }
         }
     }

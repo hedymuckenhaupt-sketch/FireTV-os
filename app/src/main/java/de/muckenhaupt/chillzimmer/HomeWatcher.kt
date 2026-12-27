@@ -37,6 +37,7 @@ class HomeWatcher : AccessibilityService() {
     companion object {
         const val TAG = "ChillzimmerHome"
         const val AMAZON_LAUNCHER = "com.amazon.tv.launcher"
+        const val COVER = "cover.jpg"
         const val LABEL = "Chillzimmer"
         @Volatile var allowAmazonHome = false
         @Volatile private var instance: HomeWatcher? = null
@@ -50,8 +51,6 @@ class HomeWatcher : AccessibilityService() {
 
     internal val mainHandler = Handler(Looper.getMainLooper())
     private var cover: View? = null
-    private var coverBitmap: Bitmap? = null
-    private var bitmapLoaded = false
     private var lastTrigger = 0L
     private var clickAttempts = 0
     private var clickDone = false
@@ -183,15 +182,11 @@ class HomeWatcher : AccessibilityService() {
     }
 
     private fun loadBitmap(): Bitmap? {
-        if (!bitmapLoaded) {
-            bitmapLoaded = true
-            coverBitmap = try {
-                assets.open("hintergrund.jpg").use { BitmapFactory.decodeStream(it) }
-            } catch (e: Exception) {
-                null
-            }
+        return try {
+            BitmapFactory.decodeFile(java.io.File(filesDir, COVER).path)
+        } catch (e: Exception) {
+            null
         }
-        return coverBitmap
     }
 
     private fun hideCover() {
