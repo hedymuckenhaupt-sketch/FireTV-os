@@ -16,7 +16,7 @@ class MainActivity : Activity() {
 
     lateinit var web: WebView
     private lateinit var bridge: Bridge
-    @Volatile var visible = false
+    @Volatile var isShown = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,7 +36,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        visible = true
+        isShown = true
         web.onResume()
         web.evaluateJavascript("window.__refresh && window.__refresh()", null)
         // Zurück im Launcher: Home-Taste wieder auf uns umleiten
@@ -47,7 +47,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         // Animationen anhalten, damit Netflix & Co. die volle Leistung haben
-        visible = false
+        isShown = false
         web.onPause()
         super.onPause()
     }

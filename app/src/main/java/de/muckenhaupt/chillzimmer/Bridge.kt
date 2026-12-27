@@ -126,11 +126,11 @@ class Bridge(private val act: MainActivity) {
     fun snapshot() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         act.runOnUiThread {
-            if (!act.visible) return@runOnUiThread
+            if (!act.isShown) return@runOnUiThread
             try {
                 val bmp = Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888)
                 PixelCopy.request(act.window, bmp, { result ->
-                    if (result == PixelCopy.SUCCESS && act.visible) Thread {
+                    if (result == PixelCopy.SUCCESS && act.isShown) Thread {
                         try {
                             val tmp = File(act.filesDir, "cover.tmp")
                             tmp.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }
